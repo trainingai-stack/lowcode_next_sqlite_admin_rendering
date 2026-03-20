@@ -10,9 +10,11 @@ interface SectionComponentProps {
 
 export function SectionComponent({ component }: SectionComponentProps) {
   const { props, style } = component;
-  const { title, backgroundColor, padding } = props;
+  const title = props.title as string;
+  const backgroundColor = props.backgroundColor as string | undefined;
+  const padding = props.padding as "sm" | "md" | "lg";
 
-  const paddingClasses = {
+  const paddingClasses: Record<string, string> = {
     sm: "py-4 px-4",
     md: "py-8 px-6",
     lg: "py-12 px-8",

@@ -10,16 +10,18 @@ interface AvatarComponentProps {
 
 export function AvatarComponent({ component }: AvatarComponentProps) {
   const { props, style } = component;
-  const { imageUrl, size, shape } = props;
+  const size = props.size as "sm" | "md" | "lg" | "xl";
+  const shape = props.shape as "circle" | "square" | "rounded";
+  const imageUrl = props.imageUrl as string;
 
-  const sizeClasses = {
+  const sizeClasses: Record<string, string> = {
     sm: "w-24 h-24",
     md: "w-32 h-32",
     lg: "w-48 h-48",
     xl: "w-64 h-64",
   };
 
-  const shapeClasses = {
+  const shapeClasses: Record<string, string> = {
     circle: "rounded-full",
     square: "rounded-none",
     rounded: "rounded-lg",

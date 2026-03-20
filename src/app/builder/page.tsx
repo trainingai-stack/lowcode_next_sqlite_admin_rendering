@@ -4,14 +4,19 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Button from "@/components/shadcnui/button";
+import type { PublishStatus } from "@/types/builder";
 
 interface Page {
   id: string;
   title: string;
   slug: string;
   description?: string;
+  status: PublishStatus;
+  viewCount: number;
+  publishCount: number;
   createdAt: string;
   updatedAt: string;
+  publishedAt?: string;
 }
 
 export default function BuilderListPage() {
@@ -38,7 +43,11 @@ export default function BuilderListPage() {
     }
   };
 
-  const handleDelete = async (id: string) => {
+  const handleDelete = async (id: string, status: PublishStatus) => {
+    if (status === "PUBLISHED") {
+      alert("已发布的页面不能直接删除，请先下线后再删除");
+      return;
+    }
     if (!confirm("确定要删除这个页面吗？")) return;
 
     try {
@@ -78,6 +87,41 @@ export default function BuilderListPage() {
     }
   };
 
+  const getStatusBadge = (status: PublishStatus) => {
+    switch (status) {
+      case "PUBLISHED":
+        return (
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+            已发布
+          </span>
+        );
+      case "OFFLINE":
+        return (
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+            已下线
+          </span>
+        );
+      default:
+        return (
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+            草稿
+          </span>
+        );
+    }
+  };
+
+  const getPublishedUrl = (slug: string) => {
+    if (typeof window !== "undefined") {
+      return `${window.location.origin}/p/${slug}`;
+    }
+    return `/p/${slug}`;
+  };
+
+  const copyToClipboard = (text: string) => {
+    navigator.clipboard.writeText(text);
+    alert("链接已复制到剪贴板");
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 py-12 px-4 pt-24">
       <div className="mx-auto max-w-4xl">
@@ -115,18 +159,50 @@ export default function BuilderListPage() {
               >
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
-                    <h3 className="text-lg font-semibold text-gray-900">
-                      {page.title}
-                    </h3>
+                    <div className="flex items-center gap-2 mb-1">
+                      <h3 className="text-lg font-semibold text-gray-900">
+                        {page.title}
+                      </h3>
+                      {getStatusBadge(page.status)}
+                    </div>
                     <p className="mt-1 text-sm text-gray-600">
                       slug: <code className="bg-gray-100 px-2 py-1 rounded">{page.slug}</code>
                     </p>
                     {page.description && (
                       <p className="mt-2 text-gray-600">{page.description}</p>
                     )}
-                    <p className="mt-2 text-xs text-gray-500">
-                      创建于: {new Date(page.createdAt).toLocaleDateString("zh-CN")}
-                    </p>
+                    <div className="mt-2 text-xs text-gray-500 flex flex-wrap gap-x-4 gap-y-1">
+                      <span>创建于: {new Date(page.createdAt).toLocaleDateString("zh-CN")}</span>
+                      {page.status === "PUBLISHED" && (
+                        <>
+                          <span>浏览次数: {page.viewCount}</span>
+                          <span>发布次数: {page.publishCount}</span>
+                        </>
+                      )}
+                      {page.publishedAt && (
+                        <span>发布于: {new Date(page.publishedAt).toLocaleDateString("zh-CN")}</span>
+                      )}
+                    </div>
+                    
+                    {page.status === "PUBLISHED" && (
+                      <div className="mt-3 flex items-center gap-2">
+                        <span className="text-sm text-gray-600">访问链接:</span>
+                        <a
+                          href={getPublishedUrl(page.slug)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-sm text-blue-600 hover:text-blue-800 underline"
+                        >
+                          {getPublishedUrl(page.slug)}
+                        </a>
+                        <button
+                          onClick={() => copyToClipboard(getPublishedUrl(page.slug))}
+                          className="text-xs px-2 py-1 bg-gray-100 hover:bg-gray-200 rounded"
+                        >
+                          复制
+                        </button>
+                      </div>
+                    )}
                   </div>
                   <div className="flex gap-2">
                     <Link href={`/builder/${page.id}`}>
@@ -134,7 +210,7 @@ export default function BuilderListPage() {
                     </Link>
                     <Button
                       variant="destructive"
-                      onClick={() => handleDelete(page.id)}
+                      onClick={() => handleDelete(page.id, page.status)}
                     >
                       删除
                     </Button>
