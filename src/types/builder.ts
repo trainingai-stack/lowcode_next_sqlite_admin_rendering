@@ -1,3 +1,30 @@
+// 发布状态
+export type PublishStatus = "DRAFT" | "PUBLISHED" | "OFFLINE";
+
+// 发布历史记录
+export interface PublishHistoryRecord {
+  id: string;
+  pageId: string;
+  version: number;
+  components: ComponentConfig[];
+  publishedAt: string;
+  publishedBy?: string;
+}
+
+// 验证结果
+export interface ValidationResult {
+  valid: boolean;
+  errors: ValidationError[];
+}
+
+export interface ValidationError {
+  type: "required" | "invalid_image" | "invalid_link";
+  componentId: string;
+  componentType: string;
+  field: string;
+  message: string;
+}
+
 // 组件类型
 export type ComponentType =
   | "hero"

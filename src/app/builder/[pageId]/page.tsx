@@ -7,7 +7,7 @@ import { ComponentPanel } from "@/components/Builder/ComponentPanel";
 import { Canvas } from "@/components/Builder/Canvas";
 import { PropertyPanel } from "@/components/Builder/PropertyPanel";
 import { useBuilderContext } from "@/components/Builder/BuilderProvider";
-import type { ComponentConfig } from "@/types/builder";
+import type { ComponentConfig, PublishStatus } from "@/types/builder";
 
 interface PageData {
   id: string;
@@ -15,6 +15,8 @@ interface PageData {
   slug: string;
   description?: string;
   components: ComponentConfig[];
+  status: PublishStatus;
+  viewCount: number;
 }
 
 function BuilderEditorContent({ pageId, pageData }: { pageId: string; pageData: PageData }) {
@@ -81,6 +83,10 @@ function BuilderEditorContent({ pageId, pageData }: { pageId: string; pageData: 
     <div className="flex h-screen flex-col">
       <Toolbar
         pageTitle={pageData.title}
+        pageId={pageId}
+        pageSlug={pageData.slug}
+        pageStatus={pageData.status}
+        viewCount={pageData.viewCount}
         onSave={handleManualSave}
         isSaving={isSaving}
       />

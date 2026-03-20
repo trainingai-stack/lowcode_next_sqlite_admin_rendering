@@ -3,7 +3,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/database/dbClient";
 import { createPageSchema } from "@/lib/builder/schemas";
-import { z } from "zod";
+import { ZodError } from "zod";
 
 // GET /api/builder/pages - 获取页面列表
 export async function GET() {
@@ -15,12 +15,23 @@ export async function GET() {
         title: true,
         slug: true,
         description: true,
+        status: true,
+        viewCount: true,
         createdAt: true,
         updatedAt: true,
+        publishedAt: true,
+        _count: {
+          select: { publishHistory: true },
+        },
       },
     });
 
-    return NextResponse.json(pages);
+    const formattedPages = pages.map((page) => ({
+      ...page,
+      publishCount: page._count.publishHistory,
+    }));
+
+    return NextResponse.json(formattedPages);
   } catch (error) {
     console.error("获取页面列表失败:", error);
     return NextResponse.json(
@@ -62,9 +73,9 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(page, { status: 201 });
   } catch (error) {
-    if (error instanceof z.ZodError) {
+    if (error instanceof ZodError) {
       return NextResponse.json(
-        { error: "数据验证失败", details: error.errors },
+        { error: "数据验证失败", details: error.issues },
         { status: 400 }
       );
     }

@@ -1,4 +1,3 @@
-
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
@@ -7,6 +6,12 @@ generator client {
 
 datasource db {
   provider = "sqlite"
+}
+
+enum PublishStatus {
+  DRAFT
+  PUBLISHED
+  OFFLINE
 }
 
 model Page {
@@ -18,9 +23,34 @@ model Page {
   // 搭建数据 - 存储为 JSON 对象（包含组件数组）
   components  Json     @default("[]")
 
+  // 发布状态
+  status      PublishStatus @default(DRAFT)
+  
+  // 访问统计
+  viewCount   Int      @default(0)
+
   // 元数据
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+  publishedAt DateTime?
+
+  // 发布历史
+  publishHistory PublishHistory[]
 
   @@index([slug])
+  @@index([status])
+}
+
+model PublishHistory {
+  id          String   @id @default(cuid())
+  pageId      String
+  version     Int
+  components  Json
+  publishedAt DateTime @default(now())
+  publishedBy String?
+  
+  page        Page     @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@index([pageId])
+  @@index([publishedAt])
 }
