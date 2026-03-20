@@ -9,6 +9,12 @@ datasource db {
   provider = "sqlite"
 }
 
+enum PageStatus {
+  DRAFT
+  PUBLISHED
+  UNPUBLISHED
+}
+
 model Page {
   id          String   @id @default(cuid())
   title       String
@@ -18,9 +24,32 @@ model Page {
   // 搭建数据 - 存储为 JSON 对象（包含组件数组）
   components  Json     @default("[]")
 
+  // 发布相关字段
+  status      PageStatus @default(DRAFT)
+  version     Int      @default(1)
+  publishedAt DateTime?
+  unpublishedAt DateTime?
+  viewCount   Int      @default(0)
+
   // 元数据
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
+  // 发布历史记录
+  publishHistories PublishHistory[]
+
   @@index([slug])
+}
+
+model PublishHistory {
+  id        String   @id @default(cuid())
+  pageId    String
+  version   Int
+  status    PageStatus
+  publishedAt DateTime @default(now())
+  note      String?
+
+  page      Page     @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@index([pageId])
 }

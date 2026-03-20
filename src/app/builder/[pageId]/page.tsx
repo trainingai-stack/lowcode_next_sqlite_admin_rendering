@@ -15,6 +15,10 @@ interface PageData {
   slug: string;
   description?: string;
   components: ComponentConfig[];
+  status?: "DRAFT" | "PUBLISHED" | "UNPUBLISHED";
+  version?: number;
+  publishedAt?: string;
+  viewCount?: number;
 }
 
 function BuilderEditorContent({ pageId, pageData }: { pageId: string; pageData: PageData }) {
@@ -133,7 +137,10 @@ function BuilderEditorContent({ pageId, pageData }: { pageId: string; pageData: 
   return (
     <div className="flex h-screen flex-col pt-16">
       <Toolbar
+        pageId={pageId}
         pageTitle={pageData.title}
+        pageSlug={pageData.slug}
+        pageStatus={pageData.status}
         onSave={handleSave}
         isSaving={isSaving}
         saveStatus={saveStatus}

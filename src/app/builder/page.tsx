@@ -10,9 +10,36 @@ interface Page {
   title: string;
   slug: string;
   description?: string;
+  status: "DRAFT" | "PUBLISHED" | "UNPUBLISHED";
+  version: number;
+  publishedAt?: string;
+  viewCount: number;
   createdAt: string;
   updatedAt: string;
 }
+
+const getStatusBadge = (status: string) => {
+  switch (status) {
+    case "PUBLISHED":
+      return (
+        <span className="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full font-medium">
+          ✓ 已发布
+        </span>
+      );
+    case "UNPUBLISHED":
+      return (
+        <span className="px-2 py-1 bg-gray-100 text-gray-800 text-xs rounded-full font-medium">
+          已下线
+        </span>
+      );
+    default:
+      return (
+        <span className="px-2 py-1 bg-yellow-100 text-yellow-800 text-xs rounded-full font-medium">
+          草稿
+        </span>
+      );
+  }
+};
 
 export default function BuilderListPage() {
   const router = useRouter();
@@ -115,29 +142,56 @@ export default function BuilderListPage() {
               >
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
-                    <h3 className="text-lg font-semibold text-gray-900">
-                      {page.title}
-                    </h3>
-                    <p className="mt-1 text-sm text-gray-600">
+                    <div className="flex items-center gap-3 mb-2">
+                      <h3 className="text-lg font-semibold text-gray-900">
+                        {page.title}
+                      </h3>
+                      {getStatusBadge(page.status)}
+                    </div>
+                    <p className="text-sm text-gray-600 mb-2">
                       slug: <code className="bg-gray-100 px-2 py-1 rounded">{page.slug}</code>
                     </p>
                     {page.description && (
-                      <p className="mt-2 text-gray-600">{page.description}</p>
+                      <p className="text-gray-600 mb-2">{page.description}</p>
                     )}
-                    <p className="mt-2 text-xs text-gray-500">
-                      创建于: {new Date(page.createdAt).toLocaleDateString("zh-CN")}
-                    </p>
+                    <div className="flex flex-wrap gap-4 text-xs text-gray-500">
+                      <span>版本: {page.version}</span>
+                      <span>访问: {page.viewCount} 次</span>
+                      <span>创建: {new Date(page.createdAt).toLocaleDateString("zh-CN")}</span>
+                      {page.publishedAt && (
+                        <span>发布: {new Date(page.publishedAt).toLocaleDateString("zh-CN")}</span>
+                      )}
+                    </div>
+                    {page.status === "PUBLISHED" && (
+                      <div className="mt-3">
+                        <a
+                          href={`/p/${page.slug}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-sm text-blue-600 hover:text-blue-800 hover:underline"
+                        >
+                          🔗 查看已发布页面
+                        </a>
+                      </div>
+                    )}
                   </div>
-                  <div className="flex gap-2">
-                    <Link href={`/builder/${page.id}`}>
-                      <Button variant="outline">编辑</Button>
+                  <div className="flex flex-col gap-2">
+                    <div className="flex gap-2">
+                      <Link href={`/builder/${page.id}`}>
+                        <Button variant="outline">编辑</Button>
+                      </Link>
+                      <Button
+                        variant="destructive"
+                        onClick={() => handleDelete(page.id)}
+                      >
+                        删除
+                      </Button>
+                    </div>
+                    <Link href={`/preview/${page.id}`} target="_blank">
+                      <Button variant="outline" size="sm" className="w-full text-xs">
+                        👁️ 预览
+                      </Button>
                     </Link>
-                    <Button
-                      variant="destructive"
-                      onClick={() => handleDelete(page.id)}
-                    >
-                      删除
-                    </Button>
                   </div>
                 </div>
               </div>
