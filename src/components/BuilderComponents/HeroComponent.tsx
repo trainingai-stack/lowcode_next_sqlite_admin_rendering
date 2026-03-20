@@ -10,7 +10,10 @@ interface HeroComponentProps {
 
 export function HeroComponent({ component, isSelected, onSelect }: HeroComponentProps) {
   const { props, style } = component;
-  const { title, subtitle, backgroundImage, ctaText } = props;
+  const title = typeof props.title === "string" ? props.title : "";
+  const subtitle = typeof props.subtitle === "string" ? props.subtitle : undefined;
+  const backgroundImage = typeof props.backgroundImage === "string" ? props.backgroundImage : undefined;
+  const ctaText = typeof props.ctaText === "string" ? props.ctaText : undefined;
 
   return (
     <div

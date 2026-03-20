@@ -10,7 +10,10 @@ interface CardComponentProps {
 
 export function CardComponent({ component }: CardComponentProps) {
   const { props, style } = component;
-  const { title, description, image, link } = props;
+  const title = typeof props.title === "string" ? props.title : "";
+  const description = typeof props.description === "string" ? props.description : "";
+  const image = typeof props.image === "string" ? props.image : undefined;
+  const link = typeof props.link === "string" ? props.link : undefined;
 
   const cardContent = (
     <div className={`${style?.padding || "p-4"} rounded-lg border border-gray-200 bg-white hover:shadow-lg transition-shadow`}>

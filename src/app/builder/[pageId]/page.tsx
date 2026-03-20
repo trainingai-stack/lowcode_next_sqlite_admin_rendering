@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import { BuilderProvider } from "@/components/Builder/BuilderProvider";
 import { Toolbar } from "@/components/Builder/Toolbar";
 import { ComponentPanel } from "@/components/Builder/ComponentPanel";
@@ -15,12 +16,18 @@ interface PageData {
   slug: string;
   description?: string;
   components: ComponentConfig[];
+  status: string;
+  publishedAt?: string;
+  viewCount: number;
 }
 
 function BuilderEditorContent({ pageId, pageData }: { pageId: string; pageData: PageData }) {
   const { components } = useBuilderContext();
+  const router = useRouter();
   const [isSaving, setIsSaving] = useState(false);
+  const [isPublishing, setIsPublishing] = useState(false);
   const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [currentPageData, setCurrentPageData] = useState<PageData>(pageData);
   const lastSavedComponents = useRef<string>(JSON.stringify(pageData.components));
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -30,9 +37,9 @@ function BuilderEditorContent({ pageId, pageData }: { pageId: string; pageData: 
     try {
       setSaveStatus("saving");
       const saveData = {
-        title: pageData.title,
-        slug: pageData.slug,
-        description: pageData.description,
+        title: currentPageData.title,
+        slug: currentPageData.slug,
+        description: currentPageData.description,
         components: JSON.stringify(componentsToSave),
       };
 
@@ -53,7 +60,7 @@ function BuilderEditorContent({ pageId, pageData }: { pageId: string; pageData: 
       console.error("Auto save error:", err);
       setSaveStatus("error");
     }
-  }, [pageId, pageData]);
+  }, [pageId, currentPageData]);
 
   useEffect(() => {
     const currentComponentsStr = JSON.stringify(components);
@@ -88,6 +95,62 @@ function BuilderEditorContent({ pageId, pageData }: { pageId: string; pageData: 
     }
   };
 
+  const handlePublish = async () => {
+    try {
+      setIsPublishing(true);
+      const response = await fetch(`/api/builder/pages/${pageId}/publish`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ publishedBy: "user" }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "发布失败");
+      }
+
+      const data = await response.json();
+      setCurrentPageData({
+        ...currentPageData,
+        status: "PUBLISHED",
+        publishedAt: new Date().toISOString(),
+      });
+      alert(`页面发布成功！版本: ${data.version}`);
+      router.refresh();
+    } catch (err) {
+      console.error("Publish error:", err);
+      alert(err instanceof Error ? err.message : "发布失败");
+    } finally {
+      setIsPublishing(false);
+    }
+  };
+
+  const handleUnpublish = async () => {
+    try {
+      setIsPublishing(true);
+      const response = await fetch(`/api/builder/pages/${pageId}/unpublish`, {
+        method: "POST",
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "下线失败");
+      }
+
+      setCurrentPageData({
+        ...currentPageData,
+        status: "OFFLINE",
+      });
+      alert("页面已下线");
+      router.refresh();
+    } catch (err) {
+      console.error("Unpublish error:", err);
+      alert(err instanceof Error ? err.message : "下线失败");
+    } finally {
+      setIsPublishing(false);
+    }
+  };
+
   if (!pageData) {
     return (
       <div className="flex h-screen items-center justify-center">
@@ -99,9 +162,15 @@ function BuilderEditorContent({ pageId, pageData }: { pageId: string; pageData: 
   return (
     <div className="flex h-screen flex-col pt-16">
       <Toolbar
-        pageTitle={pageData.title}
+        pageTitle={currentPageData.title}
+        pageId={pageId}
+        pageSlug={currentPageData.slug}
+        pageStatus={currentPageData.status}
         onSave={handleSave}
         isSaving={isSaving}
+        onPublish={handlePublish}
+        onUnpublish={handleUnpublish}
+        isPublishing={isPublishing}
       />
       <div className="flex flex-1 overflow-hidden">
         <div className="w-64 overflow-y-auto">

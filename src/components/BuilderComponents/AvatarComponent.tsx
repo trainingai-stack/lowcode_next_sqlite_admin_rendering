@@ -10,7 +10,9 @@ interface AvatarComponentProps {
 
 export function AvatarComponent({ component }: AvatarComponentProps) {
   const { props, style } = component;
-  const { imageUrl, size, shape } = props as AvatarProps;
+  const imageUrl = typeof props.imageUrl === "string" ? props.imageUrl : "";
+  const size = (props.size as AvatarProps["size"]) || "md";
+  const shape = (props.shape as AvatarProps["shape"]) || "circle";
 
   const sizeClasses: Record<AvatarProps["size"], string> = {
     sm: "w-24 h-24",

@@ -15,7 +15,7 @@ export type ComponentType =
 export interface ComponentConfig {
   id: string;
   type: ComponentType;
-  props: Record<string, any>;
+  props: Record<string, unknown>;
   style?: {
     padding?: string;
     margin?: string;
@@ -24,7 +24,6 @@ export interface ComponentConfig {
   };
 }
 
-// 页面布局
 export interface PageLayout {
   id: string;
   title: string;

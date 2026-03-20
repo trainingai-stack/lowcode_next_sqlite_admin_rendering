@@ -1,5 +1,3 @@
-"use server";
-
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/database/dbClient";
 import { createPageSchema } from "@/lib/builder/schemas";
@@ -15,6 +13,9 @@ export async function GET() {
         title: true,
         slug: true,
         description: true,
+        status: true,
+        publishedAt: true,
+        viewCount: true,
         createdAt: true,
         updatedAt: true,
       },
@@ -57,6 +58,7 @@ export async function POST(request: NextRequest) {
         slug: validatedData.slug,
         description: validatedData.description,
         components: JSON.stringify(validatedData.components),
+        status: "DRAFT",
       },
     });
 

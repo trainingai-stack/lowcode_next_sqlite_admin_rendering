@@ -10,7 +10,9 @@ interface ContactComponentProps {
 
 export function ContactComponent({ component }: ContactComponentProps) {
   const { props, style } = component;
-  const { email, phone, address } = props;
+  const email = typeof props.email === "string" ? props.email : undefined;
+  const phone = typeof props.phone === "string" ? props.phone : undefined;
+  const address = typeof props.address === "string" ? props.address : undefined;
 
   return (
     <div className={`${style?.padding || "py-8"} ${style?.textAlign === "center" ? "text-center" : ""}`}>

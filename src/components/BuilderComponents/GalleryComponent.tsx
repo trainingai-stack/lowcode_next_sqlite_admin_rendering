@@ -10,9 +10,10 @@ interface GalleryComponentProps {
 
 export function GalleryComponent({ component }: GalleryComponentProps) {
   const { props, style } = component;
-  const { images, columns } = props;
+  const images = Array.isArray(props.images) ? props.images : [];
+  const columns = typeof props.columns === "number" ? props.columns : 3;
 
-  const gridClasses = {
+  const gridClasses: Record<number, string> = {
     1: "grid-cols-1",
     2: "grid-cols-2",
     3: "grid-cols-3",
@@ -21,8 +22,8 @@ export function GalleryComponent({ component }: GalleryComponentProps) {
 
   return (
     <div className={`${style?.padding || "py-8"}`}>
-      <div className={`grid ${gridClasses[columns as keyof typeof gridClasses]} gap-4`}>
-        {images.map((image: any, idx: number) => (
+      <div className={`grid ${gridClasses[columns] || "grid-cols-3"} gap-4`}>
+        {images.map((image: { url: string; title?: string }, idx: number) => (
           <div key={idx} className="overflow-hidden rounded-lg">
             <img
               src={image.url}

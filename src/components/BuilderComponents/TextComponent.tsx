@@ -10,7 +10,10 @@ interface TextComponentProps {
 
 export function TextComponent({ component }: TextComponentProps) {
   const { props, style } = component;
-  const { content, fontSize, fontWeight, color } = props as TextProps;
+  const content = typeof props.content === "string" ? props.content : "";
+  const fontSize = (props.fontSize as TextProps["fontSize"]) || "base";
+  const fontWeight = (props.fontWeight as TextProps["fontWeight"]) || "normal";
+  const color = typeof props.color === "string" ? props.color : undefined;
 
   const fontSizeClasses: Record<TextProps["fontSize"], string> = {
     sm: "text-sm",

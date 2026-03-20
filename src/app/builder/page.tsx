@@ -10,8 +10,10 @@ interface Page {
   title: string;
   slug: string;
   description?: string;
+  status: string;
+  publishedAt?: string;
+  viewCount: number;
   createdAt: string;
-  updatedAt: string;
 }
 
 export default function BuilderListPage() {
@@ -45,8 +47,10 @@ export default function BuilderListPage() {
       const response = await fetch(`/api/builder/pages/${id}`, {
         method: "DELETE",
       });
+
       if (!response.ok) throw new Error("删除失败");
-      setPages(pages.filter((p) => p.id !== id));
+
+      setPages(pages.filter((page) => page.id !== id));
     } catch (err) {
       alert(err instanceof Error ? err.message : "删除失败");
     }
@@ -78,6 +82,33 @@ export default function BuilderListPage() {
     }
   };
 
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case "PUBLISHED":
+        return (
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+            已发布
+          </span>
+        );
+      case "OFFLINE":
+        return (
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+            已下线
+          </span>
+        );
+      default:
+        return (
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+            草稿
+          </span>
+        );
+    }
+  };
+
+  const getPublicUrl = (slug: string) => {
+    return `${typeof window !== "undefined" ? window.location.origin : ""}/p/${slug}`;
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 py-12 px-4 pt-24">
       <div className="mx-auto max-w-4xl">
@@ -87,53 +118,75 @@ export default function BuilderListPage() {
             <p className="mt-2 text-gray-600">创建和管理你的个人页面</p>
           </div>
           <Button onClick={handleCreateNew} size="lg">
-            + 新建页面
+            + 创建新页面
           </Button>
         </div>
-
-        {error && (
-          <div className="mb-4 rounded-lg bg-red-50 p-4 text-red-700">
-            {error}
-          </div>
-        )}
 
         {loading ? (
           <div className="text-center py-12">
             <p className="text-gray-600">加载中...</p>
           </div>
+        ) : error ? (
+          <div className="text-center py-12">
+            <p className="text-red-600">{error}</p>
+          </div>
         ) : pages.length === 0 ? (
-          <div className="rounded-lg border-2 border-dashed border-gray-300 py-12 text-center">
+          <div className="text-center py-12 bg-white rounded-lg shadow">
             <p className="text-gray-600 mb-4">还没有创建任何页面</p>
             <Button onClick={handleCreateNew}>创建第一个页面</Button>
           </div>
         ) : (
-          <div className="grid gap-4">
+          <div className="space-y-4">
             {pages.map((page) => (
               <div
                 key={page.id}
-                className="rounded-lg border border-gray-200 bg-white p-6 hover:shadow-md transition-shadow"
+                className="bg-white rounded-lg shadow p-6 hover:shadow-md transition-shadow"
               >
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
-                    <h3 className="text-lg font-semibold text-gray-900">
-                      {page.title}
-                    </h3>
-                    <p className="mt-1 text-sm text-gray-600">
-                      slug: <code className="bg-gray-100 px-2 py-1 rounded">{page.slug}</code>
-                    </p>
+                    <div className="flex items-center gap-3 mb-2">
+                      <h2 className="text-xl font-semibold text-gray-900">
+                        {page.title}
+                      </h2>
+                      {getStatusBadge(page.status)}
+                    </div>
                     {page.description && (
-                      <p className="mt-2 text-gray-600">{page.description}</p>
+                      <p className="mt-1 text-gray-600">{page.description}</p>
                     )}
-                    <p className="mt-2 text-xs text-gray-500">
-                      创建于: {new Date(page.createdAt).toLocaleDateString("zh-CN")}
-                    </p>
+                    <div className="mt-2 text-sm text-gray-500 space-y-1">
+                      <p>Slug: /p/{page.slug}</p>
+                      <p>创建于: {new Date(page.createdAt).toLocaleDateString("zh-CN")}</p>
+                      {page.status === "PUBLISHED" && (
+                        <>
+                          <p>发布于: {new Date(page.publishedAt!).toLocaleDateString("zh-CN")}</p>
+                          <p>访问次数: {page.viewCount}</p>
+                          <p className="text-blue-600">
+                            访问链接: <a href={getPublicUrl(page.slug)} target="_blank" rel="noopener noreferrer" className="hover:underline">{getPublicUrl(page.slug)}</a>
+                          </p>
+                        </>
+                      )}
+                    </div>
                   </div>
                   <div className="flex gap-2">
+                    {page.status === "PUBLISHED" && (
+                      <a
+                        href={getPublicUrl(page.slug)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <Button variant="outline" size="sm">
+                          🔗 访问
+                        </Button>
+                      </a>
+                    )}
                     <Link href={`/builder/${page.id}`}>
-                      <Button variant="outline">编辑</Button>
+                      <Button variant="outline" size="sm">
+                        编辑
+                      </Button>
                     </Link>
                     <Button
                       variant="destructive"
+                      size="sm"
                       onClick={() => handleDelete(page.id)}
                     >
                       删除

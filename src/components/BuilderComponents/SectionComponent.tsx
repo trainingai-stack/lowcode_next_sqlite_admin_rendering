@@ -10,7 +10,9 @@ interface SectionComponentProps {
 
 export function SectionComponent({ component }: SectionComponentProps) {
   const { props, style } = component;
-  const { title, backgroundColor, padding } = props as SectionProps;
+  const title = typeof props.title === "string" ? props.title : "";
+  const backgroundColor = typeof props.backgroundColor === "string" ? props.backgroundColor : undefined;
+  const padding = (props.padding as SectionProps["padding"]) || "md";
 
   const paddingClasses: Record<SectionProps["padding"], string> = {
     sm: "py-4 px-4",
@@ -19,7 +21,10 @@ export function SectionComponent({ component }: SectionComponentProps) {
   };
 
   return (
-    <div className={`${style?.padding || paddingClasses[padding]} ${backgroundColor || "bg-gray-50"}`}>
+    <div
+      className={`${style?.padding || paddingClasses[padding]}`}
+      style={{ backgroundColor: backgroundColor || "#f9fafb" }}
+    >
       <div className="mx-auto max-w-4xl">
         <h2 className="text-2xl font-bold text-gray-900">{title}</h2>
         <div className="mt-4 text-gray-600">

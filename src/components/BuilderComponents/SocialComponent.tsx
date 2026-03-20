@@ -10,7 +10,8 @@ interface SocialComponentProps {
 
 export function SocialComponent({ component }: SocialComponentProps) {
   const { props, style } = component;
-  const { links, size } = props as SocialProps;
+  const links = Array.isArray(props.links) ? props.links : [];
+  const size = (props.size as SocialProps["size"]) || "md";
 
   const sizeClasses: Record<SocialProps["size"], string> = {
     sm: "w-8 h-8 text-sm",
@@ -29,7 +30,7 @@ export function SocialComponent({ component }: SocialComponentProps) {
   return (
     <div className={`${style?.padding || "py-8"} ${style?.textAlign === "center" ? "text-center" : ""}`}>
       <div className="flex gap-4 justify-center">
-        {links.map((link, idx: number) => (
+        {links.map((link: { platform: string; url: string }, idx: number) => (
           <a
             key={idx}
             href={link.url}

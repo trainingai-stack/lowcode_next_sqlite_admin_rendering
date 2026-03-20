@@ -1,5 +1,3 @@
-"use server";
-
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/database/dbClient";
 import { updatePageSchema } from "@/lib/builder/schemas";
@@ -104,6 +102,7 @@ export async function PUT(
             ? validatedData.components
             : JSON.stringify(validatedData.components)
         }),
+        ...(validatedData.status && { status: validatedData.status }),
       },
     });
 

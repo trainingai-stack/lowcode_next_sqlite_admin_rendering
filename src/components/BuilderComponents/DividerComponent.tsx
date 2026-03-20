@@ -10,7 +10,8 @@ interface DividerComponentProps {
 
 export function DividerComponent({ component }: DividerComponentProps) {
   const { props, style } = component;
-  const { style: dividerStyle, color } = props as DividerProps;
+  const dividerStyle = (props.style as DividerProps["style"]) || "solid";
+  const color = typeof props.color === "string" ? props.color : undefined;
 
   const styleClasses: Record<DividerProps["style"], string> = {
     solid: "border-solid",
@@ -20,7 +21,10 @@ export function DividerComponent({ component }: DividerComponentProps) {
 
   return (
     <div className={`${style?.margin || "my-8"}`}>
-      <hr className={`border-t-2 ${styleClasses[dividerStyle]} ${color || "border-gray-300"}`} />
+      <hr
+        className={`border-t-2 ${styleClasses[dividerStyle]}`}
+        style={{ borderColor: color || "#e5e7eb" }}
+      />
     </div>
   );
 }

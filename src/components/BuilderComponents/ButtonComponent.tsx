@@ -11,7 +11,9 @@ interface ButtonComponentProps {
 
 export function ButtonComponent({ component }: ButtonComponentProps) {
   const { props, style } = component;
-  const { text, variant, size } = props;
+  const text = typeof props.text === "string" ? props.text : "";
+  const variant = (props.variant as "default" | "outline" | "ghost" | "secondary" | "destructive" | "link") || "default";
+  const size = (props.size as "default" | "sm" | "lg" | "xs" | "icon" | "icon-xs" | "icon-sm" | "icon-lg") || "default";
 
   return (
     <div className={`${style?.padding || "py-4"} ${style?.textAlign === "center" ? "text-center" : ""}`}>

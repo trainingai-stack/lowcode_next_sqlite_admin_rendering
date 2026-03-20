@@ -1,6 +1,13 @@
 import z from "zod";
 import type { ComponentType } from "@/types/builder";
 
+// 页面状态枚举
+export const PageStatus = {
+  DRAFT: "DRAFT",
+  PUBLISHED: "PUBLISHED",
+  OFFLINE: "OFFLINE",
+} as const;
+
 // 通用样式 schema
 const styleSchema = z.object({
   padding: z.string().optional(),
@@ -150,6 +157,9 @@ export const pageSchema = z.object({
   slug: z.string().min(1, "页面 slug 不能为空"),
   description: z.string().optional(),
   components: z.array(componentSchema),
+  status: z.enum(["DRAFT", "PUBLISHED", "OFFLINE"]).optional(),
+  publishedAt: z.string().datetime().optional().nullable(),
+  viewCount: z.number().optional(),
 });
 
 // 创建页面请求 schema
@@ -169,4 +179,39 @@ export const updatePageSchema = z.object({
     z.array(componentSchema),
     z.string()
   ]).optional(),
+  status: z.enum(["DRAFT", "PUBLISHED", "OFFLINE"]).optional(),
+});
+
+// 发布页面请求 schema
+export const publishPageSchema = z.object({
+  publishedBy: z.string().optional(),
+});
+
+// 验证结果 schema
+export const validationResultSchema = z.object({
+  valid: z.boolean(),
+  errors: z.array(z.object({
+    type: z.enum(["required", "image", "link"]),
+    message: z.string(),
+    componentId: z.string().optional(),
+    field: z.string().optional(),
+  })),
+  warnings: z.array(z.object({
+    message: z.string(),
+    componentId: z.string().optional(),
+  })).optional(),
+});
+
+// 页面历史 schema
+export const pageHistorySchema = z.object({
+  id: z.string(),
+  pageId: z.string(),
+  title: z.string(),
+  slug: z.string(),
+  description: z.string().optional(),
+  components: z.array(componentSchema),
+  version: z.number(),
+  publishedAt: z.string().datetime(),
+  publishedBy: z.string().optional(),
+  validationResult: validationResultSchema.optional(),
 });

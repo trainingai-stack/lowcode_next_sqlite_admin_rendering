@@ -22,7 +22,7 @@ export function PropertyPanel() {
     );
   }
 
-  const handlePropChange = (key: string, value: any) => {
+  const handlePropChange = (key: string, value: unknown) => {
     updateComponent({
       ...selectedComponent,
       props: {
@@ -32,7 +32,7 @@ export function PropertyPanel() {
     });
   };
 
-  const handleStyleChange = (key: string, value: any) => {
+  const handleStyleChange = (key: string, value: unknown) => {
     updateComponent({
       ...selectedComponent,
       style: {
@@ -46,6 +46,17 @@ export function PropertyPanel() {
     if (confirm("确定要删除这个组件吗？") && selectedComponentId) {
       removeComponent(selectedComponentId);
     }
+  };
+
+  // 获取 props 值的安全方法
+  const getPropValue = (key: string, defaultValue = ""): string => {
+    const value = selectedComponent.props[key];
+    return typeof value === "string" ? value : defaultValue;
+  };
+
+  const getPropNumber = (key: string, defaultValue = 0): number => {
+    const value = selectedComponent.props[key];
+    return typeof value === "number" ? value : defaultValue;
   };
 
   return (
@@ -69,7 +80,7 @@ export function PropertyPanel() {
               </label>
               <input
                 type="text"
-                value={selectedComponent.props.title}
+                value={getPropValue("title")}
                 onChange={(e) => handlePropChange("title", e.target.value)}
                 className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm"
               />
@@ -80,7 +91,7 @@ export function PropertyPanel() {
               </label>
               <input
                 type="text"
-                value={selectedComponent.props.subtitle || ""}
+                value={getPropValue("subtitle")}
                 onChange={(e) => handlePropChange("subtitle", e.target.value)}
                 className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm"
               />
@@ -91,7 +102,7 @@ export function PropertyPanel() {
               </label>
               <input
                 type="text"
-                value={selectedComponent.props.ctaText || ""}
+                value={getPropValue("ctaText")}
                 onChange={(e) => handlePropChange("ctaText", e.target.value)}
                 className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm"
               />
@@ -107,7 +118,7 @@ export function PropertyPanel() {
               </label>
               <input
                 type="text"
-                value={selectedComponent.props.imageUrl}
+                value={getPropValue("imageUrl")}
                 onChange={(e) => handlePropChange("imageUrl", e.target.value)}
                 className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm"
               />
@@ -117,7 +128,7 @@ export function PropertyPanel() {
                 大小
               </label>
               <select
-                value={selectedComponent.props.size}
+                value={getPropValue("size", "md")}
                 onChange={(e) => handlePropChange("size", e.target.value)}
                 className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm"
               >
@@ -132,7 +143,7 @@ export function PropertyPanel() {
                 形状
               </label>
               <select
-                value={selectedComponent.props.shape}
+                value={getPropValue("shape", "circle")}
                 onChange={(e) => handlePropChange("shape", e.target.value)}
                 className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm"
               >
@@ -151,7 +162,7 @@ export function PropertyPanel() {
                 内容
               </label>
               <textarea
-                value={selectedComponent.props.content}
+                value={getPropValue("content")}
                 onChange={(e) => handlePropChange("content", e.target.value)}
                 className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm"
                 rows={3}
@@ -162,7 +173,7 @@ export function PropertyPanel() {
                 字体大小
               </label>
               <select
-                value={selectedComponent.props.fontSize}
+                value={getPropValue("fontSize", "base")}
                 onChange={(e) => handlePropChange("fontSize", e.target.value)}
                 className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm"
               >
@@ -178,7 +189,7 @@ export function PropertyPanel() {
                 字体粗细
               </label>
               <select
-                value={selectedComponent.props.fontWeight}
+                value={getPropValue("fontWeight", "normal")}
                 onChange={(e) => handlePropChange("fontWeight", e.target.value)}
                 className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm"
               >
@@ -198,7 +209,7 @@ export function PropertyPanel() {
               </label>
               <input
                 type="text"
-                value={selectedComponent.props.text}
+                value={getPropValue("text")}
                 onChange={(e) => handlePropChange("text", e.target.value)}
                 className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm"
               />
@@ -209,7 +220,7 @@ export function PropertyPanel() {
               </label>
               <input
                 type="text"
-                value={selectedComponent.props.link || ""}
+                value={getPropValue("link")}
                 onChange={(e) => handlePropChange("link", e.target.value)}
                 className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm"
               />
@@ -219,7 +230,7 @@ export function PropertyPanel() {
                 样式
               </label>
               <select
-                value={selectedComponent.props.variant}
+                value={getPropValue("variant", "default")}
                 onChange={(e) => handlePropChange("variant", e.target.value)}
                 className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm"
               >
@@ -234,7 +245,7 @@ export function PropertyPanel() {
                 大小
               </label>
               <select
-                value={selectedComponent.props.size}
+                value={getPropValue("size", "md")}
                 onChange={(e) => handlePropChange("size", e.target.value)}
                 className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm"
               >
@@ -254,7 +265,7 @@ export function PropertyPanel() {
               </label>
               <input
                 type="email"
-                value={selectedComponent.props.email || ""}
+                value={getPropValue("email")}
                 onChange={(e) => handlePropChange("email", e.target.value)}
                 className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm"
               />
@@ -265,7 +276,7 @@ export function PropertyPanel() {
               </label>
               <input
                 type="text"
-                value={selectedComponent.props.phone || ""}
+                value={getPropValue("phone")}
                 onChange={(e) => handlePropChange("phone", e.target.value)}
                 className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm"
               />
@@ -276,7 +287,7 @@ export function PropertyPanel() {
               </label>
               <input
                 type="text"
-                value={selectedComponent.props.address || ""}
+                value={getPropValue("address")}
                 onChange={(e) => handlePropChange("address", e.target.value)}
                 className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm"
               />
@@ -292,7 +303,7 @@ export function PropertyPanel() {
               </label>
               <input
                 type="text"
-                value={selectedComponent.props.title}
+                value={getPropValue("title")}
                 onChange={(e) => handlePropChange("title", e.target.value)}
                 className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm"
               />
@@ -302,7 +313,7 @@ export function PropertyPanel() {
                 描述
               </label>
               <textarea
-                value={selectedComponent.props.description}
+                value={getPropValue("description")}
                 onChange={(e) => handlePropChange("description", e.target.value)}
                 className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm"
                 rows={3}
@@ -314,7 +325,7 @@ export function PropertyPanel() {
               </label>
               <input
                 type="text"
-                value={selectedComponent.props.image || ""}
+                value={getPropValue("image")}
                 onChange={(e) => handlePropChange("image", e.target.value)}
                 placeholder="https://example.com/image.jpg"
                 className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm"
@@ -326,7 +337,7 @@ export function PropertyPanel() {
               </label>
               <input
                 type="text"
-                value={selectedComponent.props.link || ""}
+                value={getPropValue("link")}
                 onChange={(e) => handlePropChange("link", e.target.value)}
                 placeholder="https://example.com"
                 className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm"
@@ -342,7 +353,7 @@ export function PropertyPanel() {
                 样式
               </label>
               <select
-                value={selectedComponent.props.style}
+                value={getPropValue("style", "solid")}
                 onChange={(e) => handlePropChange("style", e.target.value)}
                 className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm"
               >
@@ -356,7 +367,7 @@ export function PropertyPanel() {
                 颜色
               </label>
               <select
-                value={selectedComponent.props.color}
+                value={getPropValue("color", "border-gray-300")}
                 onChange={(e) => handlePropChange("color", e.target.value)}
                 className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm"
               >
@@ -376,7 +387,7 @@ export function PropertyPanel() {
                 大小
               </label>
               <select
-                value={selectedComponent.props.size}
+                value={getPropValue("size", "md")}
                 onChange={(e) => handlePropChange("size", e.target.value)}
                 className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm"
               >
@@ -390,7 +401,7 @@ export function PropertyPanel() {
                 社交链接
               </label>
               <div className="space-y-3">
-                {(selectedComponent.props.links || []).map((link: any, idx: number) => (
+                {((selectedComponent.props.links as Array<{ platform: string; url: string }>) || []).map((link, idx) => (
                   <div key={idx} className="rounded border border-gray-300 p-3 space-y-2">
                     <div>
                       <label className="block text-xs font-medium text-gray-600">
@@ -399,8 +410,9 @@ export function PropertyPanel() {
                       <select
                         value={link.platform}
                         onChange={(e) => {
-                          const newLinks = [...(selectedComponent.props.links || [])];
-                          newLinks[idx].platform = e.target.value;
+                          const links = (selectedComponent.props.links as Array<{ platform: string; url: string }>) || [];
+                          const newLinks = [...links];
+                          newLinks[idx] = { ...newLinks[idx], platform: e.target.value };
                           handlePropChange("links", newLinks);
                         }}
                         className="mt-1 w-full rounded border border-gray-300 px-2 py-1 text-xs"
@@ -420,8 +432,9 @@ export function PropertyPanel() {
                         type="text"
                         value={link.url}
                         onChange={(e) => {
-                          const newLinks = [...(selectedComponent.props.links || [])];
-                          newLinks[idx].url = e.target.value;
+                          const links = (selectedComponent.props.links as Array<{ platform: string; url: string }>) || [];
+                          const newLinks = [...links];
+                          newLinks[idx] = { ...newLinks[idx], url: e.target.value };
                           handlePropChange("links", newLinks);
                         }}
                         placeholder="https://example.com"
@@ -430,8 +443,8 @@ export function PropertyPanel() {
                     </div>
                     <button
                       onClick={() => {
-                        const newLinks = (selectedComponent.props.links || []).filter((_: any, i: number) => i !== idx);
-                        handlePropChange("links", newLinks);
+                        const links = (selectedComponent.props.links as Array<{ platform: string; url: string }>) || [];
+                        handlePropChange("links", links.filter((_, i) => i !== idx));
                       }}
                       className="w-full rounded bg-red-50 px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-100"
                     >
@@ -442,8 +455,8 @@ export function PropertyPanel() {
               </div>
               <button
                 onClick={() => {
-                  const newLinks = [...(selectedComponent.props.links || []), { platform: "twitter", url: "" }];
-                  handlePropChange("links", newLinks);
+                  const links = (selectedComponent.props.links as Array<{ platform: string; url: string }>) || [];
+                  handlePropChange("links", [...links, { platform: "twitter", url: "" }]);
                 }}
                 className="mt-3 w-full rounded bg-blue-50 px-3 py-2 text-sm font-medium text-blue-600 hover:bg-blue-100"
               >
@@ -460,14 +473,14 @@ export function PropertyPanel() {
                 列数
               </label>
               <select
-                value={selectedComponent.props.columns}
+                value={getPropNumber("columns", 3)}
                 onChange={(e) => handlePropChange("columns", parseInt(e.target.value))}
                 className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm"
               >
-                <option value="1">1 列</option>
-                <option value="2">2 列</option>
-                <option value="3">3 列</option>
-                <option value="4">4 列</option>
+                <option value={1}>1 列</option>
+                <option value={2}>2 列</option>
+                <option value={3}>3 列</option>
+                <option value={4}>4 列</option>
               </select>
             </div>
             <div>
@@ -475,7 +488,7 @@ export function PropertyPanel() {
                 图片列表
               </label>
               <div className="space-y-3">
-                {(selectedComponent.props.images || []).map((image: any, idx: number) => (
+                {((selectedComponent.props.images as Array<{ url: string; title?: string }>) || []).map((image, idx) => (
                   <div key={idx} className="rounded border border-gray-300 p-3 space-y-2">
                     <div>
                       <label className="block text-xs font-medium text-gray-600">
@@ -485,8 +498,9 @@ export function PropertyPanel() {
                         type="text"
                         value={image.url}
                         onChange={(e) => {
-                          const newImages = [...(selectedComponent.props.images || [])];
-                          newImages[idx].url = e.target.value;
+                          const images = (selectedComponent.props.images as Array<{ url: string; title?: string }>) || [];
+                          const newImages = [...images];
+                          newImages[idx] = { ...newImages[idx], url: e.target.value };
                           handlePropChange("images", newImages);
                         }}
                         placeholder="https://example.com/image.jpg"
@@ -501,8 +515,9 @@ export function PropertyPanel() {
                         type="text"
                         value={image.title || ""}
                         onChange={(e) => {
-                          const newImages = [...(selectedComponent.props.images || [])];
-                          newImages[idx].title = e.target.value;
+                          const images = (selectedComponent.props.images as Array<{ url: string; title?: string }>) || [];
+                          const newImages = [...images];
+                          newImages[idx] = { ...newImages[idx], title: e.target.value };
                           handlePropChange("images", newImages);
                         }}
                         placeholder="图片标题"
@@ -511,8 +526,8 @@ export function PropertyPanel() {
                     </div>
                     <button
                       onClick={() => {
-                        const newImages = (selectedComponent.props.images || []).filter((_: any, i: number) => i !== idx);
-                        handlePropChange("images", newImages);
+                        const images = (selectedComponent.props.images as Array<{ url: string; title?: string }>) || [];
+                        handlePropChange("images", images.filter((_, i) => i !== idx));
                       }}
                       className="w-full rounded bg-red-50 px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-100"
                     >
@@ -523,8 +538,8 @@ export function PropertyPanel() {
               </div>
               <button
                 onClick={() => {
-                  const newImages = [...(selectedComponent.props.images || []), { url: "", title: "" }];
-                  handlePropChange("images", newImages);
+                  const images = (selectedComponent.props.images as Array<{ url: string; title?: string }>) || [];
+                  handlePropChange("images", [...images, { url: "", title: "" }]);
                 }}
                 className="mt-3 w-full rounded bg-blue-50 px-3 py-2 text-sm font-medium text-blue-600 hover:bg-blue-100"
               >
@@ -542,7 +557,7 @@ export function PropertyPanel() {
               </label>
               <input
                 type="text"
-                value={selectedComponent.props.title}
+                value={getPropValue("title")}
                 onChange={(e) => handlePropChange("title", e.target.value)}
                 className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm"
               />
@@ -552,7 +567,7 @@ export function PropertyPanel() {
                 内边距
               </label>
               <select
-                value={selectedComponent.props.padding}
+                value={getPropValue("padding", "md")}
                 onChange={(e) => handlePropChange("padding", e.target.value)}
                 className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm"
               >
